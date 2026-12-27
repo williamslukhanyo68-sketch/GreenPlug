@@ -1,0 +1,6 @@
+import { useEffect,useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { ShoppingBag, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import api from '../services/api'; import {useCart} from '../context/CartContext'; import toast from 'react-hot-toast';
+export default function Product(){const {id}=useParams(),[p,setP]=useState(null);const {add}=useCart();useEffect(()=>{api.get(`/products/${id}`).then(r=>setP(r.data.product)).catch(()=>setP(false));},[id]);if(p===null)return <div className="wrap section">Loading product…</div>;if(!p)return <div className="wrap section">Product not found.</div>;return <section className="wrap section detail"><img src={p.image_url} alt={p.name}/><div><Link to="/shop" className="inline-link"><ArrowLeft size={16}/> Back to shop</Link><span className="eyebrow">{p.category}</span><h1>{p.name}</h1><p>{p.description}</p><h2>R {Number(p.price).toFixed(2)}</h2><p className="muted">Availability: {p.stock>0?'In stock':'Out of stock'}</p><button className="btn btn-primary" disabled={p.stock<1} onClick={()=>{add(p);toast.success('Added to your bag')}}><ShoppingBag size={18}/> Add to bag</button><p className="small-note">This demo catalogue is limited to non-regulated accessories. Regulated product purchases are not enabled.</p></div></section>}

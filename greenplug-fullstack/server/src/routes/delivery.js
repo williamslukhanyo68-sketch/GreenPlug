@@ -1,0 +1,4 @@
+import {Router} from 'express';import {auth} from '../middleware/auth.js';import pool from '../db/pool.js';
+const router=Router();
+router.post('/',auth,async(req,res)=>{const {orderId,address,preferredDate,instructions}=req.body||{};if(!Number.isInteger(Number(orderId))||!address?.trim())return res.status(400).json({error:'An order ID and delivery address are required.'});const q=await pool.query(`SELECT id FROM orders WHERE id=$1 AND user_id=$2 AND status IN ('approved','preparing')`,[orderId,req.user.id]);if(!q.rowCount)return res.status(400).json({error:'A delivery request requires an eligible approved order.'});const r=await pool.query(`INSERT INTO delivery_requests(order_id,user_id,address,preferred_date,instructions) VALUES($1,$2,$3,$4,$5) RETURNING id,status`,[orderId,req.user.id,address,preferredDate||null,instructions||'']);res.status(201).json({request:r.rows[0]})});
+export default router;
